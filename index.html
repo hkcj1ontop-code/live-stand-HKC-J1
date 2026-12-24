@@ -35,17 +35,18 @@ function toon(tekst){
   clearTimeout(timer);timer=setTimeout(function(){g.style.display="none"},3000);
 }
 function feest(oud,j){
-  var wij=/hkc/i.test(j.thuis)?"a":/hkc/i.test(j.uit)?"b":null;
   if(oud && (j.a>oud.a || j.b>oud.b)){
     var sc=el("sc");sc.classList.remove("pop");void sc.offsetWidth;sc.classList.add("pop");
-    var onsDoelpunt = wij ? j[wij]>oud[wij] : true;
-    if(onsDoelpunt){
+    {
       var nieuw=(j.doel||[]).slice((oud.doel||[]).length);
       var naam=nieuw.length && !(j.a>oud.a && j.b>oud.b) ? nieuw[nieuw.length-1].n : "";
       toon(naam?"DOELPUNT!\n"+naam:"DOELPUNT!");
+      var wij=/hkc/i.test(j.uit)?"b":"a";
+      if(j[wij]>oud[wij]){
       for(var i=0;i<80;i++) deeltje("val","",["#ffb000","#fff","#ff5a5f","#3ddc97"][i%4]);
       if(navigator.vibrate) navigator.vibrate([100,50,100]);
-    } else toon("Kom op HKC!");
+      }
+    }
   }
 }
 function haal(){
