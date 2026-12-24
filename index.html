@@ -1,21 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live stand</title>
-<style>body{margin:0;font-family:sans-serif;background:#12263a;color:#fff;text-align:center}main{max-width:500px;margin:auto;padding:16px}#sc{font-size:80px;font-weight:bold}ul{list-style:none;padding:0;text-align:left;background:#fff;color:#12263a;border-radius:8px}li{display:flex;padding:10px;border-bottom:1px solid #ddd}li span{flex:1}li b:first-child{width:48px}small{opacity:.7}#sc{font-variant-numeric:tabular-nums;color:#ffb000}
-#sc.pop{animation:pop .9s}
-@keyframes pop{30%{transform:scale(1.35) rotate(-3deg)}60%{transform:scale(.95)}}
-#roep{font-size:22px;font-weight:bold;min-height:28px;margin:0 0 12px}
-#juich{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
-#juich button{font-size:28px;background:#fff;border:0;border-radius:50%;width:60px;height:60px;cursor:pointer}
-#juich button:active{transform:scale(.85)}
-#juich button:focus-visible{outline:3px solid #ffb000}
-#goal{position:fixed;top:30%;left:0;right:0;font-size:13vw;font-weight:900;color:#ffb000;text-shadow:0 4px 0 #000;pointer-events:none;display:none;animation:pop .9s}
-.vlieg{position:fixed;bottom:-50px;font-size:34px;pointer-events:none;animation:op 2.5s ease-in forwards}
-@keyframes op{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
-.val{position:fixed;top:-20px;width:9px;height:15px;pointer-events:none;animation:neer 3s linear forwards}
-@keyframes neer{to{transform:translateY(110vh) rotate(720deg)}}
-@media (prefers-reduced-motion:reduce){#sc.pop,#goal{animation:none}.vlieg,.val{display:none}}
-</style></head>
-<body><main><img src="logo.png" alt="Logo HKC" style="max-height:110px;max-width:60%" onerror="this.remove()"><h2 id="t">Live stand</h2><div id="sc">-</div><h3 id="k"></h3><p id="roep" aria-live="polite"></p><div id="juich"><button type="button" aria-label="Klappen">👏</button><button type="button" aria-label="Ballon">🎈</button><button type="button" aria-label="Vuur">🔥</button><button type="button" aria-label="Hart">🧡</button></div><ul id="l"></ul><small id="s">Laden...</small></main><div id="goal" role="status"></div>
+<style>body{margin:0;font-family:sans-serif;background:#12263a;color:#fff;text-align:center}main{max-width:500px;margin:auto;padding:16px}#sc{font-size:80px;font-weight:bold}ul{list-style:none;padding:0;text-align:left;background:#fff;color:#12263a;border-radius:8px}li{display:flex;padding:10px;border-bottom:1px solid #ddd}li span{flex:1}li b:first-child{width:48px}small{opacity:.7}</style></head>
+<body><main><h2 id="t">Live stand</h2><div id="sc">-</div><h3 id="k"></h3><ul id="l"></ul><small id="s">Laden...</small></main>
 <script>
 // Vul hier het adres van jouw Firebase-database in:
 var DB = "https://live-stand-hkc-j1-default-rtdb.europe-west1.firebasedatabase.app";
@@ -29,47 +15,12 @@ function klok(){
   var naam=["1e helft","Rust","2e helft","Afgelopen"][k.f];
   el("k").textContent=k.f>2?naam:naam+" · "+Math.floor(s/60)+":"+("0"+s%60).slice(-2)+" te gaan";
 }
-// Feestje
-function deeltje(klasse,tekst,kleur){
-  var e=document.createElement("div");e.className=klasse;e.textContent=tekst;
-  e.style.left=Math.random()*90+"vw";e.style.background=kleur||"";
-  e.style.animationDelay=Math.random()*.6+"s";
-  document.body.appendChild(e);setTimeout(function(){e.remove()},4000);
-}
-document.querySelectorAll("#juich button").forEach(function(b){
-  b.onclick=function(){for(var i=0;i<8;i++) deeltje("vlieg",b.textContent)};
-});
-var timer;
-function toon(tekst){
-  var g=el("goal");g.textContent=tekst;g.style.display="block";
-  clearTimeout(timer);timer=setTimeout(function(){g.style.display="none"},3000);
-}
-function feest(oud,j){
-  var wij=/hkc/i.test(j.thuis)?"a":/hkc/i.test(j.uit)?"b":null;
-  if(oud && (j.a>oud.a || j.b>oud.b)){
-    var sc=el("sc");sc.classList.remove("pop");void sc.offsetWidth;sc.classList.add("pop");
-    var onsDoelpunt = wij ? j[wij]>oud[wij] : true;
-    if(onsDoelpunt){
-      toon("DOELPUNT!");
-      for(var i=0;i<80;i++) deeltje("val","",["#ffb000","#fff","#ff5a5f","#3ddc97"][i%4]);
-      if(navigator.vibrate) navigator.vibrate([100,50,100]);
-    } else toon("Kom op HKC!");
-  }
-  var r="";
-  if(wij){
-    var v=j[wij]-j[wij=="a"?"b":"a"], klaar=j.klok.f==3;
-    if(klaar) r=v>0?"Gewonnen! 🏆":v<0?"Goed gestreden, HKC! 👏":"Gelijkspel! 🤝";
-    else r=v>2?"HKC is los! 🔥":v>0?"HKC staat voor! 💪":v==0?"Gelijk, spannend! 😬":"Kom op HKC, dit kan nog! 📣";
-  }
-  el("roep").textContent=r;
-}
 function haal(){
   if(!/^[a-z0-9]{16}$/.test(CODE)){el("s").textContent="Open de volledige link die je hebt gekregen.";return}
   fetch(DB.replace(/\/+$/,"")+"/live/"+CODE+"/stand.json",{cache:"no-store"}).then(function(r){
     if(!r.ok) throw 0; return r.json();
   }).then(function(j){
     if(!j){el("s").textContent="Er is nog geen wedstrijd live.";return}
-    feest(d,j);
     d=j;
     el("t").textContent=j.thuis+" - "+j.uit;
     el("sc").textContent=j.a+" - "+j.b;
