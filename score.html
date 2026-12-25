@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stand HKC J1</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;font-family:sans-serif;background:#12263a;color:#fff;text-align:center;padding:16px;box-sizing:border-box}#sc{font-size:min(30vw,180px);font-weight:bold;color:#ffb000}</style></head>
+<body><h2 id="t">HKC J1</h2><div id="sc">-</div><small id="s">Laden...</small>
+<script>
+function el(i){return document.getElementById(i)}
+function haal(){
+  fetch("https://live-stand-hkc-j1-default-rtdb.europe-west1.firebasedatabase.app/live/buxddrysmx4mnrjg/stand.json",{cache:"no-store"}).then(function(r){
+    if(!r.ok) throw 0; return r.json();
+  }).then(function(j){
+    if(!j){el("s").textContent="Er is nog geen wedstrijd live.";return}
+    el("t").textContent=j.thuis+" - "+j.uit;
+    el("sc").textContent=j.a+" - "+j.b;
+    el("s").textContent="";
+  }).catch(function(){el("s").textContent="Geen verbinding, nieuwe poging..."});
+}
+haal();setInterval(haal,5000);
+</script></body></html>
